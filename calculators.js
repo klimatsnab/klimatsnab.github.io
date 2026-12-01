@@ -93,6 +93,24 @@
     return rows(out);
   };
 
+  /* Скорость воздуха в воздуховоде */
+  CALC["kalkulyator-skorosti-vozduha"] = function (g) {
+    var shape = g("shape") || "round", Q = g("Q");
+    var d = g("d") / 1000, a = g("a") / 1000, b = g("b") / 1000;
+    var F = shape === "round" ? Math.PI * d * d / 4 : a * b;
+    if (!(F > 0)) return '<p class="calc-hint">Укажите размер сечения: диаметр или стороны.</p>';
+    if (!(Q > 0)) return '<p class="calc-hint">Укажите расход воздуха.</p>';
+    var v = Q / 3600 / F;
+    var verdict = v > 12 ? "очень высокая — сильный шум и рост потерь"
+      : v > 8 ? "выше рекомендуемой для магистралей"
+      : v < 2 ? "низкая — сечение завышено" : "в рекомендуемом диапазоне";
+    var out = [["Площадь сечения", f(F, 4) + " м²"], ["Скорость воздуха", f(v) + " м/с"],
+               ["Оценка", verdict]];
+    if (shape === "rect") out.push(["Эквивалентный диаметр", f(2 * a * b / (a + b) * 1000, 0) + " мм"]);
+    out.push(["Расход воздуха", f(Q, 0) + " м³/ч"]);
+    return rows(out);
+  };
+
   /* Потери давления */
   CALC["kalkulyator-poteri-davleniya"] = function (g) {
     var Q = g("Q"), d = g("d") / 1000, Lp = g("Lp"), z = g("z") || 0, k = g("k");
@@ -185,11 +203,11 @@
     }
   }
 
-  function setupDuct(form) {
+  function setupVisibility(form) {
     var modeEl = form.elements["mode"], shapeEl = form.elements["shape"];
-    if (!modeEl || !shapeEl) return;
+    if (!modeEl && !shapeEl) return;
     function upd() {
-      var mode = modeEl.value, shape = shapeEl.value;
+      var mode = modeEl ? modeEl.value : "", shape = shapeEl ? shapeEl.value : "";
       form.querySelectorAll("[data-show]").forEach(function (el) {
         var req = el.getAttribute("data-show").split(/\s+/);
         var needsMode = req.filter(function (t) { return t === "size" || t === "velocity" || t === "flow"; });
@@ -199,13 +217,13 @@
         el.style.display = show ? "" : "none";
       });
     }
-    modeEl.addEventListener("change", upd);
-    shapeEl.addEventListener("change", upd);
+    if (modeEl) modeEl.addEventListener("change", upd);
+    if (shapeEl) shapeEl.addEventListener("change", upd);
     upd();
   }
 
   document.querySelectorAll("form[data-calc]").forEach(function (form) {
-    if (form.getAttribute("data-calc") === "kalkulyator-secheniya-vozduhovoda") setupDuct(form);
+    setupVisibility(form);
     form.addEventListener("submit", function (e) { e.preventDefault(); run(form); });
     form.addEventListener("input", function () { run(form); });
     form.addEventListener("change", function () { run(form); });
