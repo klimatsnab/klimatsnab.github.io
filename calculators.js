@@ -54,19 +54,42 @@
 
   /* Сечение воздуховода */
   CALC["kalkulyator-secheniya-vozduhovoda"] = function (g) {
-    var Q = g("Q"), v = g("v"), shape = g("shape"), ratio = g("ratio") || 1;
-    var F = Q / 3600 / v;
-    var out = [["Площадь сечения", f(F, 4) + " м²"], ["Скорость воздуха", f(v) + " м/с"]];
-    if (shape === "round") {
-      var d = Math.sqrt(4 * F / Math.PI) * 1000;
-      out.push(["Диаметр воздуховода", Math.ceil(d / 50) * 50 + " мм", "расчётный: " + f(d, 0) + " мм"]);
+    var mode = g("mode") || "size", shape = g("shape") || "round";
+    var Q = g("Q"), v = g("v"), ratio = g("ratio") || 1;
+    var d = g("d") / 1000, a = g("a") / 1000, b = g("b") / 1000;
+    var F, out = [];
+
+    if (mode === "size") {
+      if (!(Q > 0) || !(v > 0)) return '<p class="calc-hint">Укажите расход воздуха и скорость.</p>';
+      F = Q / 3600 / v;
+      out.push(["Площадь сечения", f(F, 4) + " м²"]);
+      if (shape === "round") {
+        var dd = Math.sqrt(4 * F / Math.PI) * 1000;
+        out.push(["Диаметр воздуховода", Math.ceil(dd / 50) * 50 + " мм", "расчётный: " + f(dd, 0) + " мм"]);
+      } else {
+        var bb = Math.sqrt(F / ratio) * 1000, aa = bb * ratio;
+        out.push(["Стороны (a × b)", Math.ceil(aa / 50) * 50 + " × " + Math.ceil(bb / 50) * 50 + " мм",
+          "расчётные: " + f(aa, 0) + " × " + f(bb, 0) + " мм"]);
+        out.push(["Эквивалентный диаметр", f(2 * aa * bb / (aa + bb), 0) + " мм"]);
+      }
+      out.push(["Скорость воздуха", f(v) + " м/с"]);
     } else {
-      var b = Math.sqrt(F / ratio) * 1000, a = b * ratio;
-      out.push(["Стороны (a × b)", Math.ceil(a / 50) * 50 + " × " + Math.ceil(b / 50) * 50 + " мм",
-        "расчётные: " + f(a, 0) + " × " + f(b, 0) + " мм"]);
-      out.push(["Эквивалентный диаметр", f(2 * a * b / (a + b), 0) + " мм"]);
+      F = shape === "round" ? Math.PI * d * d / 4 : a * b;
+      if (!(F > 0)) return '<p class="calc-hint">Укажите размер сечения: диаметр или длину сторон.</p>';
+      out.push(["Площадь сечения", f(F, 4) + " м²"]);
+      if (shape === "rect") out.push(["Эквивалентный диаметр", f(2 * a * b / (a + b) * 1000, 0) + " мм"]);
+      if (mode === "velocity") {
+        if (!(Q > 0)) return '<p class="calc-hint">Укажите расход воздуха.</p>';
+        v = Q / 3600 / F;
+        out.push(["Скорость воздуха", f(v) + " м/с"]);
+      } else {
+        if (!(v > 0)) return '<p class="calc-hint">Укажите скорость воздуха.</p>';
+        Q = 3600 * F * v;
+        out.push(["Скорость воздуха", f(v) + " м/с"]);
+        out.push(["Расход воздуха", f(Q, 0) + " м³/ч"]);
+      }
     }
-    out.push(["Рекомендация", v > 8 ? "высокая скорость — возможен шум" : v < 2 ? "низкая скорость — большой размер" : "в пределах нормы"]);
+    if (v) out.push(["Оценка скорости", v > 8 ? "высокая — возможен шум" : v < 2 ? "низкая — большой размер" : "в пределах нормы"]);
     return rows(out);
   };
 
@@ -154,7 +177,6 @@
       }
       if (isFinite(num(el))) vals.push(num(el));
     }
-    if (key === "duct" && (g("Q") <= 0 || g("v") <= 0)) return;
     if (key !== "duct" && !vals.length) return;
     try {
       out.innerHTML = fn(g);
@@ -163,7 +185,27 @@
     }
   }
 
+  function setupDuct(form) {
+    var modeEl = form.elements["mode"], shapeEl = form.elements["shape"];
+    if (!modeEl || !shapeEl) return;
+    function upd() {
+      var mode = modeEl.value, shape = shapeEl.value;
+      form.querySelectorAll("[data-show]").forEach(function (el) {
+        var req = el.getAttribute("data-show").split(/\s+/);
+        var needsMode = req.filter(function (t) { return t === "size" || t === "velocity" || t === "flow"; });
+        var needsShape = req.filter(function (t) { return t === "round" || t === "rect"; });
+        var show = (!needsMode.length || needsMode.indexOf(mode) >= 0) &&
+                   (!needsShape.length || needsShape.indexOf(shape) >= 0);
+        el.style.display = show ? "" : "none";
+      });
+    }
+    modeEl.addEventListener("change", upd);
+    shapeEl.addEventListener("change", upd);
+    upd();
+  }
+
   document.querySelectorAll("form[data-calc]").forEach(function (form) {
+    if (form.getAttribute("data-calc") === "kalkulyator-secheniya-vozduhovoda") setupDuct(form);
     form.addEventListener("submit", function (e) { e.preventDefault(); run(form); });
     form.addEventListener("input", function () { run(form); });
     form.addEventListener("change", function () { run(form); });
