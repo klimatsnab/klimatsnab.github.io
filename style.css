@@ -133,3 +133,22 @@ details.faq{border:1px solid var(--bd);border-radius:12px;padding:12px 14px;marg
 details.faq summary{cursor:pointer;font-weight:600;color:var(--tx)}
 details.faq p{margin:8px 0 0;color:var(--mut);font-size:14px}
 pre.code{background:#08131b;border:1px solid var(--bd);border-radius:12px;padding:12px 14px;overflow-x:auto;color:#aef0ff;font-size:14px;line-height:1.5}
+.lead{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:20px;margin:22px 0 8px;display:grid;gap:12px}
+.lead h2{margin:0;font-size:22px}
+.lead-sub{margin:0;color:var(--mut);font-size:14px}
+.lead-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.lead-grid{grid-template-columns:1fr}}
+.lead .field{display:grid;gap:6px}
+.lead .field.full{grid-column:1/-1}
+.lead .field span{font-size:13px;color:var(--mut)}
+.lead input[type=text],.lead input[type=tel],.lead textarea{background:#08131b;border:1px solid var(--bd);color:var(--tx);border-radius:10px;padding:11px 12px;font:inherit;font-size:15px;width:100%}
+.lead textarea{resize:vertical;min-height:64px}
+.lead input:focus,.lead textarea:focus{outline:2px solid var(--ac);outline-offset:1px}
+.lead .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.lead .consent{grid-column:1/-1;display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--mut);line-height:1.45}
+.lead .consent input{margin-top:3px;width:16px;height:16px;accent-color:#37c3ff}
+.lead button{justify-self:start}
+.lead-status{grid-column:1/-1;margin:0;font-size:14px;min-height:18px}
+.lead-status.err{color:#ff8f7a}
+.lead-done b{color:var(--tx);font-size:16px}
+.lead-done p{margin:8px 0 0;color:var(--mut);font-size:14px}
