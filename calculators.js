@@ -224,7 +224,11 @@
 
   document.querySelectorAll("form[data-calc]").forEach(function (form) {
     setupVisibility(form);
-    form.addEventListener("submit", function (e) { e.preventDefault(); run(form); });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      run(form);
+      if (window.ymGoal) window.ymGoal("calc_use", { calc: form.getAttribute("data-calc") });
+    });
     form.addEventListener("input", function () { run(form); });
     form.addEventListener("change", function () { run(form); });
     run(form);

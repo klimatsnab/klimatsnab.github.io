@@ -56,6 +56,7 @@
         var data = await res.json().catch(function () { return {}; });
         if (res.ok && data.ok) {
           form.dataset.sent = "1";
+          if (window.ymGoal) window.ymGoal("lead_form", { product: f.product ? f.product.value : "" });
           form.innerHTML =
             '<div class="lead-done"><b>Заявка отправлена ✅</b>' +
             "<p>Менеджер свяжется с вами в рабочее время. Если срочно — " +
