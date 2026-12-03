@@ -37,10 +37,10 @@
       if (!a) return;
       var h = a.getAttribute("href") || "";
       if (h.indexOf("tel:") === 0) window.ymGoal("phone_click");
+      else if (h.indexOf("klimatsnab_bot") >= 0) window.ymGoal("bot_open");
       else if (h.indexOf("t.me/") >= 0) window.ymGoal("telegram_click");
       else if (h.indexOf("mailto:") === 0) window.ymGoal("email_click");
       else if (h.indexOf("kalkulyator-") >= 0) window.ymGoal("calc_open");
-      else if (h.indexOf("klimatsnab_bot") >= 0) window.ymGoal("bot_open");
     },
     { passive: true }
   );

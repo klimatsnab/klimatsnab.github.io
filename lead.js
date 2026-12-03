@@ -61,7 +61,7 @@
             '<div class="lead-done"><b>Заявка отправлена ✅</b>' +
             "<p>Менеджер свяжется с вами в рабочее время. Если срочно — " +
             '<a href="tel:+79099467997">8 909 946-79-97</a> или ' +
-            '<a href="https://t.me/klimatsnabooo" target="_blank" rel="noopener">Telegram</a>.</p></div>';
+            '<a href="https://t.me/klimatsnab_bot" target="_blank" rel="noopener">Telegram</a>.</p></div>';
           return;
         }
         if (res.status === 429) {
