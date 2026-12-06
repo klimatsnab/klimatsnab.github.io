@@ -175,7 +175,7 @@
 </style><script>
 (function(){
   function goal(n){ try{ if(window.ym) window.ym(114846260,'reachGoal',n); }catch(e){} }
-  goal('calc_ahu_open');
+  try{ window.addEventListener('load',function(){ goal('calc_ahu_open'); }); }catch(e){}
   var $=function(s){return document.querySelector(s);}, $$=function(s){return [].slice.call(document.querySelectorAll(s));};
   var st={type:null,scheme:null};
   var fmt=function(v,d){ v=isFinite(v)?v:0; return v.toLocaleString('ru-RU',{minimumFractionDigits:d||0,maximumFractionDigits:d||0}); };
