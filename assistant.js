@@ -27,7 +27,7 @@
     ".ai-chips button{font-size:12px;padding:7px 10px;border-radius:999px;background:#0f2231;border:1px solid #1b3b4f;color:#9fc4d8;cursor:pointer}",
     ".ai-chips button:hover{color:#37c3ff;border-color:#254a63}",
     ".ai-form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--bd,#15283a);background:#08131b}",
-    ".ai-form input{flex:1;background:#0b151d;border:1px solid #1b3b4f;border-radius:10px;color:#e9f2f8;padding:10px 12px;font:inherit;font-size:14px}",
+    ".ai-form input{flex:1;background:#0b151d;border:1px solid #1b3b4f;border-radius:10px;color:#e9f2f8;padding:10px 12px;font:inherit;font-size:16px}",
     ".ai-form input:focus{outline:2px solid #37c3ff;outline-offset:1px}",
     ".ai-form button{background:#37c3ff;color:#04141c;border:0;border-radius:10px;padding:0 14px;font-weight:700;cursor:pointer}",
     ".ai-form button:disabled{opacity:.5;cursor:default}",
@@ -44,7 +44,6 @@
   var fab = document.createElement("button");
   fab.className = "ai-fab";
   fab.type = "button";
-  fab.setAttribute("aria-label", "Открыть ИИ-помощника");
   fab.innerHTML =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z"/></svg><span>Спросить ИИ</span>';
 
@@ -133,24 +132,32 @@
     add("me", text);
     history.push({ role: "user", content: text });
     typing(true);
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 45000) : null;
     try {
-      var res = await fetch(API, {
+      var req = {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ message: text, history: history.slice(-6), page: location.pathname }),
-      });
-      var data = await res.json();
+      };
+      if (ctrl) req.signal = ctrl.signal;
+      var res = await fetch(API, req);
+      var data = await res.json().catch(function () { return {}; });
       typing(false);
-      var reply = (data && data.reply) || "Не получилось ответить. Позвоните: 8 909 946-79-97";
+      var reply = res.ok && data && data.reply ? data.reply : "Не получилось ответить. Позвоните: 8 909 946-79-97";
       add("bot", reply, data && data.links);
       history.push({ role: "assistant", content: reply });
       if (window.ymGoal) window.ymGoal("ai_message");
     } catch (e) {
       typing(false);
-      add("bot", "Нет связи с помощником. Позвоните: 8 909 946-79-97 или напишите в Telegram.", [
+      var msg = e && e.name === "AbortError"
+        ? "Помощник отвечает дольше обычного. Попробуйте ещё раз чуть позже или напишите нам сразу:"
+        : "Нет связи с помощником. Позвоните: 8 909 946-79-97 или напишите в Telegram.";
+      add("bot", msg, [
         { label: "Telegram", url: "https://t.me/klimatsnab_bot" },
       ]);
     } finally {
+      if (timer) clearTimeout(timer);
       busy = false;
       send.disabled = false;
       input.value = "";

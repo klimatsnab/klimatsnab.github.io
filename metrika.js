@@ -55,9 +55,9 @@
     var d = document.createElement("div");
     d.className = "cookie-note";
     d.innerHTML =
-      "Мы используем cookie и Яндекс.Метрику, чтобы понимать, как работает сайт. " +
-      'Продолжая пользоваться сайтом, вы соглашаетесь с <a href="politika-konfidencialnosti.html">политикой</a>.' +
-      '<button type="button" aria-label="Закрыть">Понятно</button>';
+      '<span class="cookie-note-txt">Мы используем cookie и Яндекс.Метрику, чтобы понимать, как работает сайт. ' +
+      'Продолжая пользоваться сайтом, вы соглашаетесь с <a href="politika-konfidencialnosti.html">политикой</a>.</span>' +
+      '<button type="button">Понятно</button>';
     document.body.appendChild(d);
     d.querySelector("button").addEventListener("click", function () {
       try {

@@ -24,14 +24,19 @@
   /* Электрический калорифер */
   CALC["kalkulyator-elektricheskogo-kalorifera"] = function (g) {
     var L = g("L"), tin = g("tin"), tout = g("tout"), U = g("U");
+    if (!(L > 0)) return '<p class="calc-hint">Укажите расход воздуха больше нуля.</p>';
     var dT = tout - tin;
+    if (!(dT > 0)) return '<p class="calc-hint">Температура воздуха на выходе должна быть выше начальной: иначе это режим охлаждения, а не нагрева калорифером.</p>';
     var Q = L * dT * CPV / 1000;
-    var I = U > 300 ? Q * 1000 / (Math.sqrt(3) * U) : Q * 1000 / U;
-    var br = [6, 10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 250].filter(function (x) { return x >= I * 1.15; })[0];
+    var Qr = Q * 1.12;
+    var three = U > 300;
+    var I = three ? Q * 1000 / (Math.sqrt(3) * U) : Q * 1000 / U;
+    var Ir = three ? Qr * 1000 / (Math.sqrt(3) * U) : Qr * 1000 / U;
+    var br = [6, 10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 250].filter(function (x) { return x >= Ir; })[0];
     return rows([
       ["Тепловая мощность", f(Q) + " кВт"],
-      ["Мощность с запасом 10–15 %", f(Q * 1.12) + " кВт"],
-      ["Ток (одна фаза / три фазы)", f(I) + " А"],
+      ["Мощность с запасом 12 %", f(Qr) + " кВт"],
+      ["Ток (" + (three ? "3 фазы, " : "1 фаза, ") + f(U, 0) + " В)", f(I) + " А", "при мощности с запасом 12 %: " + f(Ir, 1) + " А"],
       ["Рекомендуемый автомат", br ? br + " А" : "подбор по проекту"],
       ["Нагрев воздуха", f(dT) + " °C", "с " + f(tin, 0) + " до " + f(tout, 0) + " °C при " + f(L, 0) + " м³/ч"]
     ]);
@@ -41,6 +46,9 @@
   CALC["kalkulyator-vodyanogo-kalorifera"] = function (g) {
     var L = g("L"), tin = g("tin"), tout = g("tout"), tw1 = g("tw1"), tw2 = g("tw2");
     var dT = tout - tin, dTw = tw1 - tw2;
+    if (!(L > 0)) return '<p class="calc-hint">Укажите расход воздуха больше нуля.</p>';
+    if (!(dT > 0)) return '<p class="calc-hint">Температура воздуха на выходе должна быть выше начальной — иначе это режим охлаждения.</p>';
+    if (!(dTw > 0)) return '<p class="calc-hint">Температура воды на входе (подача) должна быть выше, чем на выходе (обратка). Сейчас задано ' + f(tw1, 0) + ' → ' + f(tw2, 0) + ' °C.</p>';
     var Q = L * dT * CPV / 1000;
     var G = 0.86 * Q / dTw;
     return rows([

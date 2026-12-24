@@ -178,3 +178,19 @@ pre.code{background:#08131b;border:1px solid var(--bd);border-radius:12px;paddin
 .ahu-teaser b{display:block;font-size:15px;color:var(--tx,#e9f2f8)}
 .ahu-teaser span{display:block;font-size:13px;color:var(--mut,#8fa6b6)}
 .ahu-teaser i{font-style:normal;font-weight:700;color:#18e0b8;white-space:nowrap}
+
+/* Pack 1: cookie banner layout, header phone, mobile tabs, inputs, links */
+.cookie-note{gap:10px 16px;padding:10px 16px}
+.cookie-note-txt{flex:1 1 440px;line-height:1.45}
+.cookie-note button{margin-left:0;flex-shrink:0}
+.hdr-phone{margin-left:auto;display:inline-flex;align-items:center;color:var(--tx);font-weight:700;font-size:14px;padding:7px 14px;border:1px solid var(--bd);border-radius:20px;background:var(--card);white-space:nowrap;text-decoration:none}
+.hdr-phone:hover{border-color:var(--ac);color:var(--ac)}
+.prose p a:not([class]),.prose li a:not([class]){text-decoration:underline;text-underline-offset:2px}
+@media(max-width:760px){
+header .tabs{flex-wrap:wrap;overflow-x:visible;gap:4px;padding-bottom:8px}
+header .tabs a{padding:7px 11px;font-size:13px}
+.hdr-phone{font-size:13px;padding:6px 11px}
+input:not([type=checkbox]):not([type=radio]):not(.hp),select,textarea{font-size:16px!important}
+.cookie-note{left:10px;right:10px;bottom:10px;padding:10px 12px;flex-wrap:nowrap;align-items:center}
+.cookie-note-txt{flex:1 1 auto;font-size:11.5px}
+}
