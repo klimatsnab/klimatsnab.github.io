@@ -1,10 +1,21 @@
 (function(){
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var HREF_MAP = {"klapany-ognezaderzhivayushchie.html": "klap", "klapany-dymoudaleniya.html": "klap"};
-  // Only approved loops for now: канальный вентилятор (vent), клапан (klap), глушитель (shum), фильтр (filtr).
-  // Everything else intentionally has NO animation until accurate models are built from real BIM geometry.
-  var KW_RULES = [["канальные вентиляторы", "vent"], ["вентиляторы канальные", "vent"], ["вентилятор канальный", "vent"], ["канальный вентилятор", "vent"], ["шумоглушители", "shum"], ["шумоглушитель", "shum"], ["фильтры вентиляционные", "filtr"], ["фильтр", "filtr"], ["огнезадерживающие", "klap"], ["клапаны дымоудаления", "klap"], ["клапаны противопожарные", "klap"], ["обратные клапаны", "klap"], ["дроссельные", "klap"], ["клапан", "klap"]];
-  var TITLES = {"vent": "Канальный вентилятор — сборка", "radial": "Вентилятор радиальный — сборка", "ahu": "Приточная установка — сборка", "kond": "Наружный блок кондиционера — сборка", "kan": "Калорифер — сборка", "shum": "Шумоглушитель — сборка", "filtr": "Вентиляционный фильтр — сборка", "klap": "Клапан с приводом — сборка"};
+  var HREF_MAP = {"klapany-ognezaderzhivayushchie.html": "klap", "klapany-dymoudaleniya.html": "klap", "kanalnaya-gruppa.html": "kan"};
+  // 11 approved loops, matched by exact subcategory name (pcat) first. No kond (rejected) on split/VRF/chillers.
+  var KW_RULES = [
+    ["канальные вентиляторы", "vent"], ["канальный вентилятор", "vent"], ["вентилятор канальный", "vent"],
+    ["осевые вентиляторы", "axial"], ["вентиляторы осевые", "axial"], ["осевой вентилятор", "axial"], ["вентилятор осевой", "axial"],
+    ["радиальные вентиляторы", "radial"], ["вентиляторы радиальные", "radial"], ["радиальный вентилятор", "radial"], ["вентилятор радиальный", "radial"],
+    ["крышные вентиляторы", "roof"], ["вентиляторы крышные", "roof"], ["крышный вентилятор", "roof"], ["вентилятор крышный", "roof"],
+    ["вентиляторы дымоудаления", "smoke"], ["вентиляторы подпора воздуха", "smoke"], ["вентилятор дымоудаления", "smoke"], ["вентилятор подпора", "smoke"],
+    ["огнезадерживающие", "klap"], ["клапаны дымоудаления", "klap"], ["клапаны противопожарные", "klap"], ["обратные клапаны", "klap"], ["дроссельные", "klap"], ["клапан", "klap"],
+    ["калорифер", "kan"],
+    ["приточно-вытяжные установки", "ahu"], ["компактные приточные установки", "ahu"], ["приточные установки", "ahu"], ["приточная установка", "ahu"], ["центральные кондиционеры", "ahu"],
+    ["шумоглушители", "shum"], ["шумоглушитель", "shum"],
+    ["фильтры", "filtr"], ["фильтр", "filtr"],
+    ["решётки", "grille"], ["решетки", "grille"], ["решётка", "grille"], ["решетка", "grille"]
+  ];
+  var TITLES = {"vent": "Канальный вентилятор — сборка", "axial": "Осевой вентилятор — сборка", "radial": "Радиальный вентилятор (улитка) — сборка", "roof": "Крышный вентилятор — сборка", "smoke": "Вентилятор дымоудаления / подпора — сборка", "kan": "Водяной калорифер — сборка", "ahu": "Приточная установка — сборка", "grille": "Вентиляционная решётка — сборка", "klap": "Клапан с приводом — сборка", "shum": "Шумоглушитель — сборка", "filtr": "Вентиляционный фильтр — сборка"};
   var BASE = 'video/cat-anim/';
 
   var style = document.createElement('style');
@@ -34,6 +45,7 @@
   function matchByName(txt){
     if (!txt) return null;
     var t = txt.toLowerCase();
+    if (t.indexOf('смесительн') >= 0 || t.indexOf('узлы для') >= 0 || t.indexOf('узел регулирования') >= 0) return null;
     for (var i = 0; i < KW_RULES.length; i++) {
       if (t.indexOf(KW_RULES[i][0].toLowerCase()) >= 0) return KW_RULES[i][1];
     }
