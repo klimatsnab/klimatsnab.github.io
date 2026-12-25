@@ -195,7 +195,7 @@
       '<div class="pim"><span class="pbadge"><i style="background:'+c.dot+'"></i>'+esc(c.brand)+'</span><img src="'+esc(c.img)+'" alt="'+esc(c.title)+'" loading="lazy"></div>'+
       '<div class="pcat">'+esc(catName)+'</div>'+
       '<h3 class="ptitle"><a href="'+href+'">'+titleHtml(c.title)+'</a></h3>'+
-      '<div class="ptags">'+tags+'</div>'+
+      '<div class="ptags">'+tags+'</div>'+(c.title.indexOf('ВКК') >= 0 ? '<button type="button" class="vkk3d-card-btn" data-open-vkk3d>▶ 3D-разбор вентилятора</button>' : '')+
       '<p class="pdesc">'+esc(c.desc)+'</p>'+
       '<div class="pfoot"><div><span class="ppl">Цена</span><span class="ppv">по запросу</span></div><a class="pbtn" href="contacts.html">Запросить цену</a></div></article>';
   }
@@ -313,7 +313,7 @@
         }).join('')+'</ul></div>';
     });
     h += '</div><div id="tr-results" style="margin-top:26px"></div>'+
-      '<div class="tr-s3d"><div><span class="tr-s3d-tag">Новая услуга</span><h2>3D-визуализация проектов</h2><p>Покажем в 3D, где встанет каждый вентилятор, клапан и шкаф управления в вашем здании — ещё до закупки оборудования. И подготовим точную спецификацию под модель.</p></div><a class="btn" href="3d-vizualizatsiya.html">Подробнее об услуге →</a></div>'+
+      '<div class="tr-s3d"><div><span class="tr-s3d-tag">3D и визуализация</span><h2>3D-визуализация проектов и разбор оборудования</h2><p>Покажем в 3D, где встанет каждый вентилятор, клапан и шкаф управления в вашем здании. А в интерактивном 3D-разборе можно разложить вентилятор ВКК на узлы и посмотреть его работу.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="vkk3d-ghost" data-open-vkk3d>3D-разбор ВКК</button><a class="btn" href="3d-vizualizatsiya.html">Услуга 3D-визуализации →</a></div></div>'+
       '<div class="tr-cta"><div><h2>Не нашли нужную позицию в списке?</h2><p>Привезём оборудование под параметры вашей спецификации напрямую с завода.</p></div><a class="btn" href="contacts.html">Отправить заявку на подбор</a></div>';
     app.innerHTML = h;
     var q = document.getElementById('tr-q');
@@ -385,7 +385,7 @@
     var h = '<a class="cat-back" href="#/">← Все категории</a>'+jumpSelectHtml()+
       '<div class="cat-layout">'+sideHtml(activeSub, activeTop)+
       '<div class="cat-main"><h1 style="font-size:clamp(28px,3.8vw,42px)">'+esc(title)+'</h1>'+
-      '<p class="tr-lead" style="margin-bottom:16px">'+esc(lead)+'</p>'+urlInfo+
+      '<p class="tr-lead" style="margin-bottom:16px">'+esc(lead)+'</p>'+(activeSub === 'vent_kanal' ? '<button type="button" class="vkk3d-sub-btn" data-open-vkk3d>▶ Интерактивный 3D-разбор ВКК — разберите вентилятор по деталям</button>' : '')+urlInfo+
       filterBoxHtml(baseItems, showSubs, activeSub)+
       '<div class="cbar"><span id="c-count"></span><button type="button" class="creset" id="c-reset" hidden>Сбросить фильтры</button></div>'+
       '<div class="pgrid" id="pgrid"></div>'+
@@ -423,4 +423,4 @@
   window.addEventListener('hashchange', route);
   route();
 })();
-</script><footer><div class="w"><div><b style="color:var(--tx)">ООО «Климатснаб»</b><br>Вентиляционное и противопожарное оборудование<br><br>Тел.: <a href="tel:+79099467997">8 909 946-79-97</a><br>Email: <a href="mailto:oooklimatsnab@yandex.ru">oooklimatsnab@yandex.ru</a><br>Telegram: <a href="https://t.me/klimatsnab_bot" target="_blank" rel="noopener">@klimatsnab_bot</a></div><div><h4>Каталог</h4><ul><li><a href="klapany-ognezaderzhivayushchie.html">Клапаны огнезадерживающие</a></li><li><a href="klapany-dymoudaleniya.html">Клапаны дымоудаления</a></li><li><a href="reshetki-i-privody.html">Решётки и приводы</a></li><li><a href="centralnye-kondicionery.html">Центральные кондиционеры</a></li><li><a href="ventilyatory-podpora.html">Вентиляторы подпора</a></li><li><a href="ventilyatory-dymoudaleniya.html">Вентиляторы дымоудаления</a></li><li><a href="pribory-avtomatiki.html">Приборы автоматики</a></li><li><a href="kanalnaya-gruppa.html">Канальная группа</a></li><li><a href="vzryvozashchishchennoe-oborudovanie.html">Взрывозащищённое оборудование</a></li></ul></div><div><h4>Компания</h4><ul><li><a href="about.html">О нас</a></li><li><a href="kalkulyatory.html">Калькуляторы</a></li><li><a href="certs.html">Сертификаты</a></li><li><a href="contacts.html">Контакты</a></li><li><a href="3d-vizualizatsiya.html">3D-визуализация</a></li><li><a href="politika-konfidencialnosti.html">Политика ПДн</a></li></ul><p style="margin-top:18px">© 2026 ООО «Климатснаб»</p></div></div></footer><script src="site.js" defer></script></body></html>
+</script><footer><div class="w"><div><b style="color:var(--tx)">ООО «Климатснаб»</b><br>Вентиляционное и противопожарное оборудование<br><br>Тел.: <a href="tel:+79099467997">8 909 946-79-97</a><br>Email: <a href="mailto:oooklimatsnab@yandex.ru">oooklimatsnab@yandex.ru</a><br>Telegram: <a href="https://t.me/klimatsnab_bot" target="_blank" rel="noopener">@klimatsnab_bot</a></div><div><h4>Каталог</h4><ul><li><a href="klapany-ognezaderzhivayushchie.html">Клапаны огнезадерживающие</a></li><li><a href="klapany-dymoudaleniya.html">Клапаны дымоудаления</a></li><li><a href="reshetki-i-privody.html">Решётки и приводы</a></li><li><a href="centralnye-kondicionery.html">Центральные кондиционеры</a></li><li><a href="ventilyatory-podpora.html">Вентиляторы подпора</a></li><li><a href="ventilyatory-dymoudaleniya.html">Вентиляторы дымоудаления</a></li><li><a href="pribory-avtomatiki.html">Приборы автоматики</a></li><li><a href="kanalnaya-gruppa.html">Канальная группа</a></li><li><a href="vzryvozashchishchennoe-oborudovanie.html">Взрывозащищённое оборудование</a></li></ul></div><div><h4>Компания</h4><ul><li><a href="about.html">О нас</a></li><li><a href="kalkulyatory.html">Калькуляторы</a></li><li><a href="certs.html">Сертификаты</a></li><li><a href="contacts.html">Контакты</a></li><li><a href="3d-vizualizatsiya.html">3D-визуализация</a></li><li><a href="politika-konfidencialnosti.html">Политика ПДн</a></li></ul><p style="margin-top:18px">© 2026 ООО «Климатснаб»</p></div></div></footer><script src="site.js" defer></script><script src="vkk3d-modal.js" defer></script></body></html>
