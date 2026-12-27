@@ -173,6 +173,64 @@
     ]);
   };
 
+
+  /* Бактерицидная секция GMS — перенесено с klimatsnab-bakter.ru */
+  CALC["kalkulyator-bakteritsidnoy-sektsii"] = function (g) {
+    var L = g("L");
+    var hv = parseFloat(g("cat"));
+    if (!(L > 0) || !isFinite(hv)) return '<p class="calc-hint">Укажите категорию помещения и расход воздуха больше нуля.</p>';
+    var SZ = [[400, 200, 1100], [500, 250, 1800], [500, 300, 2100], [600, 300, 2600], [600, 350, 3000], [700, 400, 4000], [800, 500, 5700], [900, 500, 6400], [1000, 500, 7200]];
+    var N = hv * L / 3600;
+    var sz = null;
+    for (var i = 0; i < SZ.length; i++) { if (SZ[i][2] >= L) { sz = SZ[i]; break; } }
+    var n95 = Math.ceil(N / 32 - 1e-9), n55 = Math.ceil(N / 18 - 1e-9);
+    var html = rows([
+      ["Требуемый бактерицидный поток", f(N) + " Вт"],
+      ["Размер секции по расходу", sz ? sz[0] + "×" + sz[1] + " мм" : "Несколько секций",
+        sz ? "при расходе до " + f(sz[2], 0) + " м³/ч" : "Расход выше 7200 м³/ч — подберём несколько секций последовательно или параллельно"],
+      ["Вариант с лампами 95 Вт", n95 + " шт.", "УФ-поток " + f(n95 * 32, 0) + " Вт · потребление " + f(n95 * 95, 0) + " Вт"],
+      ["Вариант с лампами 55 Вт", n55 + " шт.", "УФ-поток " + f(n55 * 18, 0) + " Вт · потребление " + f(n55 * 55, 0) + " Вт"]
+    ]);
+    html += '<p class="cnote" style="margin-top:10px">В одной секции ставятся лампы одного типа — 95 или 55 Вт, вместе они не комбинируются. Количество ламп в секции выбранного размера подтверждаем при расчёте КП.</p>' +
+      '<a class="btn glw" href="bakteritsidnye-sektsii.html#models" style="display:inline-block;margin-top:12px;padding:10px 16px;font-size:13px">Цены и типоразмеры GMS →</a>';
+    return html;
+  };
+
+  /* Смесительный узел TR — перенесено с klimatsnab-bakter.ru */
+  CALC["kalkulyator-smesitelnogo-uzla"] = function (g) {
+    var L = g("L"), tin = g("tin"), tout = g("tout");
+    var wi = parseInt(g("tw"), 10);
+    if (!isFinite(wi)) wi = 0;
+    var W = [[80, 60], [70, 50], [90, 70], [95, 70], [105, 70]];
+    var w = W[wi] || W[0];
+    if (!(L > 0) || !isFinite(tin) || !isFinite(tout)) return '<p class="calc-hint">Заполните расход воздуха и температуры.</p>';
+    if (tout <= tin) return '<p class="calc-hint">Температура притока не выше наружной — нагрев и смесительный узел не требуются.</p>';
+    var Q = 0.000335 * L * (tout - tin);
+    var G = Q / (1.163 * (w[0] - w[1]));
+    var TR = [
+      ["TR-1.6(24)/110-3", "Kvs 1,6 м³/ч", "расход до 1 м³/ч"],
+      ["TR-4(24)/110-3", "Kvs 4 м³/ч", "расход 1…2,5 м³/ч"],
+      ["TR-10(24)/110-3", "Kvs 10 м³/ч", "расход 2,5…6 м³/ч"],
+      ["TR-16(24)/110-3", "Kvs 16 м³/ч", "расход 6…12 м³/ч"],
+      ["TR-25(24)/110-3", "Kvs 25 м³/ч", "расход 12…20 м³/ч"]
+    ];
+    var UP = [1, 2.5, 6, 12, 20], idx = -1;
+    for (var j = 0; j < UP.length; j++) { if (UP[j] >= G - 1e-9) { idx = j; break; } }
+    var html = rows([
+      ["Мощность калорифера", f(Q) + " кВт"],
+      ["Расход воды", f(G, 2) + " м³/ч", "при графике воды " + w[0] + "/" + w[1] + " °C"]
+    ]);
+    if (idx >= 0) {
+      var r = TR[idx];
+      html += rows([["Рекомендуемый узел", r[0], r[1] + " · " + r[2]]]);
+    } else {
+      html += rows([["Подбор узла", "По параметрам", "Расход воды больше 20 м³/ч — изготовим нестандартный узел под ваш проект"]]);
+    }
+    html += '<p class="cnote" style="margin-top:10px">Расчёт ориентировочный. Точную комплектацию узла подтвердим по проекту перед отгрузкой.</p>' +
+      '<a class="btn glw" href="smesitelnye-uzly.html#models" style="display:inline-block;margin-top:12px;padding:10px 16px;font-size:13px">Узлы TR — цена по запросу →</a>';
+    return html;
+  };
+
   function collect(form) {
     return function (name) {
       var el = form.elements[name];
@@ -230,15 +288,26 @@
     upd();
   }
 
-  document.querySelectorAll("form[data-calc]").forEach(function (form) {
-    setupVisibility(form);
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
+  function initForms(root) {
+    (root || document).querySelectorAll("form[data-calc]").forEach(function (form) {
+      if (form.getAttribute("data-calc-bound") === "1") return;
+      form.setAttribute("data-calc-bound", "1");
+      setupVisibility(form);
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        run(form);
+        if (window.ymGoal) window.ymGoal("calc_use", { calc: form.getAttribute("data-calc") });
+      });
+      form.addEventListener("input", function () { run(form); });
+      form.addEventListener("change", function () { run(form); });
       run(form);
-      if (window.ymGoal) window.ymGoal("calc_use", { calc: form.getAttribute("data-calc") });
     });
-    form.addEventListener("input", function () { run(form); });
-    form.addEventListener("change", function () { run(form); });
-    run(form);
-  });
+  }
+
+  window.KSCalcs = { init: initForms };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { initForms(document); });
+  } else {
+    initForms(document);
+  }
 })();
