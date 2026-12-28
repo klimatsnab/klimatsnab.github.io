@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>3D-прогулка по помещениям и вентиляции ГалВент — Климатснаб</title>
+<meta name="description" content="Интерактивная 3D-модель двух помещений и коридора с системой вентиляции ГалВент: вид сверху с вращением и масштабированием и прогулка от первого лица через открытые двери.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://klimatsnab.com/vent-rooms-3d/">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #08121a; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  #page { position: fixed; inset: 0; display: flex; flex-direction: column; }
+  #topbar { flex: none; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px; background: #0c1822; border-bottom: 1px solid rgba(45,212,191,.22); color: #e8f4f7; z-index: 30; }
+  #topbar .tb-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  #topbar a.back { color: #7ff5e3; text-decoration: none; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  #topbar a.back:hover { text-decoration: underline; }
+  #topbar .tb-title { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #cfe8ef; }
+  #topbar .tb-right { display: flex; align-items: center; gap: 8px; flex: none; }
+  #topbar a.ext { color: #cfe8ef; text-decoration: none; font-size: 12.5px; padding: 6px 10px; border: 1px solid rgba(255,255,255,.14); border-radius: 8px; white-space: nowrap; }
+  #topbar a.ext:hover { border-color: rgba(45,212,191,.5); color: #7ff5e3; }
+  body.embedded #topbar { display: none; }
+
+  #stage { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+  #canvas-holder, #canvas-holder canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+
+  .ui-panel { background: rgba(9, 20, 29, .86); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(45,212,191,.25); border-radius: 13px; box-shadow: 0 8px 28px rgba(0,0,0,.32); }
+
+  #modes-bar { position: absolute; top: 12px; left: 12px; display: flex; gap: 6px; padding: 5px; z-index: 20; }
+  .seg-btn { border: 1px solid transparent; background: transparent; color: #c7dce3; font: 700 13px/1 system-ui, sans-serif; padding: 10px 14px; border-radius: 9px; cursor: pointer; white-space: nowrap; transition: background .15s, color .15s; }
+  .seg-btn:hover { background: rgba(45,212,191,.1); }
+  .seg-btn.active { background: rgba(45,212,191,.22); color: #7ff5e3; border-color: rgba(45,212,191,.45); }
+
+  #right-bar { position: absolute; top: 12px; right: 12px; display: flex; gap: 6px; padding: 5px; z-index: 20; }
+  .small-btn { border: 1px solid rgba(255,255,255,.13); background: rgba(255,255,255,.04); color: #e2f1f5; font: 600 12.5px/1 system-ui, sans-serif; padding: 10px 12px; border-radius: 9px; cursor: pointer; white-space: nowrap; }
+  .small-btn:hover { background: rgba(45,212,191,.12); border-color: rgba(45,212,191,.35); }
+
+  #layers-bar { position: absolute; top: 68px; left: 12px; display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 24px); padding: 6px; z-index: 20; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 9px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.03); color: #b9d0d8; font-size: 12.5px; font-weight: 600; cursor: pointer; user-select: none; -webkit-user-select: none; white-space: nowrap; }
+  .chip input { accent-color: #2dd4bf; margin: 0; width: 14px; height: 14px; cursor: pointer; }
+  .chip.on { border-color: rgba(45,212,191,.4); color: #eafffb; background: rgba(45,212,191,.12); }
+
+  #places-bar { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); width: max-content; display: flex; align-items: center; gap: 6px; padding: 5px; z-index: 20; max-width: calc(100% - 16px); flex-wrap: wrap; justify-content: center; }
+  #places-bar .lbl { font-size: 11.5px; color: #8fb2bc; padding: 0 4px 0 6px; font-weight: 600; }
+
+  #hint-bar { position: absolute; bottom: 64px; left: 12px; max-width: min(560px, calc(100% - 24px)); padding: 8px 12px; font-size: 12px; line-height: 1.4; color: #c9dfe6; z-index: 15; pointer-events: none; }
+  #crosshair { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: rgba(255,255,255,.85); box-shadow: 0 0 0 2px rgba(0,0,0,.35); display: none; pointer-events: none; z-index: 15; }
+
+  #joystick { position: absolute; width: 120px; height: 120px; margin-left: -60px; margin-top: -60px; border-radius: 50%; background: rgba(20, 40, 52, .42); border: 2px solid rgba(127, 245, 227, .45); display: none; pointer-events: none; z-index: 25; }
+  #joystick-knob { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin-left: -25px; margin-top: -25px; border-radius: 50%; background: rgba(45, 212, 191, .65); box-shadow: 0 3px 14px rgba(0,0,0,.35); }
+
+  #loader { position: absolute; inset: 0; background: radial-gradient(600px 300px at 50% 40%, rgba(45,212,191,.1), transparent), #08121a; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; z-index: 50; color: #dff5f0; transition: opacity .35s; padding: 24px; text-align: center; }
+  #loader.hide { opacity: 0; pointer-events: none; }
+  .spinner { width: 44px; height: 44px; border-radius: 50%; border: 3px solid rgba(45,212,191,.18); border-top-color: #2dd4bf; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #load-title { font-weight: 700; font-size: 15px; }
+  #load-sub { font-size: 12.5px; color: #93b5bf; }
+  #load-track { width: min(300px, 70vw); height: 5px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; }
+  #load-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #2dd4bf, #7ff5e3); transition: width .2s; }
+
+  @media (max-width: 680px) {
+    #modes-bar { top: 8px; left: 8px; padding: 4px; }
+    .seg-btn { padding: 10px 11px; font-size: 12.5px; }
+    #right-bar { top: 8px; right: 8px; padding: 4px; }
+    .small-btn { padding: 9px 9px; font-size: 11.5px; }
+    #layers-bar { top: 56px; left: 8px; gap: 5px; max-width: calc(100% - 16px); }
+    .chip { padding: 6px 9px; font-size: 11.5px; }
+    #places-bar { bottom: 48px; gap: 5px; padding: 4px; flex-wrap: nowrap; }
+    #places-bar .lbl { display: none; }
+    #places-bar .small-btn { padding: 9px 12px; font-size: 12px; }
+    #hint-bar { bottom: 6px; left: 8px; right: 8px; font-size: 10.5px; line-height: 1.25; padding: 5px 8px; max-width: none; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js",
+    "three/addons/": "./vendor/addons/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="page">
+  <div id="topbar">
+    <div class="tb-left">
+      <a class="back" href="../3d-vizualizatsiya.html">← 3D-визуализация</a>
+      <span class="tb-title">Помещения и вентиляция ГалВент — интерактивная 3D-модель</span>
+    </div>
+    <div class="tb-right">
+      <a class="ext" href="../kalkulyatory.html">Калькуляторы</a>
+      <a class="ext" href="../catalog.html">Каталог</a>
+    </div>
+  </div>
+
+  <div id="stage">
+    <div id="canvas-holder"></div>
+
+    <div id="modes-bar" class="ui-panel">
+      <button type="button" class="seg-btn active" id="btn-top" title="План сверху: вращение, приближение и сдвиг">Вид сверху</button>
+      <button type="button" class="seg-btn" id="btn-walk" title="Прогулка от первого лица — двери в комнаты открыты">Прогулка</button>
+    </div>
+
+    <div id="right-bar" class="ui-panel">
+      <button type="button" class="small-btn" id="btn-reset" title="Сбросить камеру">Сброс</button>
+      <button type="button" class="small-btn" id="btn-full" title="На весь экран">Во весь экран</button>
+    </div>
+
+    <div id="layers-bar" class="ui-panel">
+      <label class="chip on" id="chip-ducts"><input type="checkbox" id="cb-ducts" checked>Вентиляция ГалВент</label>
+      <label class="chip" id="chip-ceil"><input type="checkbox" id="cb-ceil">Потолок</label>
+      <label class="chip on" id="chip-furn"><input type="checkbox" id="cb-furn" checked>Мебель</label>
+      <label class="chip on" id="chip-cut"><input type="checkbox" id="cb-cut" checked>Срез стен</label>
+    </div>
+
+    <div id="hint-bar" class="ui-panel">Крутите модель мышью или пальцем, колесо или щипок — приближение. Чтобы зайти внутрь, нажмите «Прогулка».</div>
+    <div id="crosshair"></div>
+
+    <div id="places-bar" class="ui-panel">
+      <span class="lbl">Перейти:</span>
+      <button type="button" class="small-btn" data-go="room1">Комната 1</button>
+      <button type="button" class="small-btn" data-go="room2">Комната 2</button>
+      <button type="button" class="small-btn" data-go="corr">Коридор</button>
+    </div>
+
+    <div id="joystick"><div id="joystick-knob"></div></div>
+
+    <div id="loader">
+      <div class="spinner"></div>
+      <div id="load-title">Загружаю 3D-модель помещений…</div>
+      <div id="load-track"><div id="load-fill"></div></div>
+      <div id="load-sub">Оцинкованные воздуховоды, фланцы, подвесы и интерьер — около 4,4 МБ</div>
+    </div>
+  </div>
+</div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
