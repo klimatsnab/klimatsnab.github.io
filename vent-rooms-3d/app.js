@@ -1,10 +1,10 @@
-// Интерактивный вьюер двух помещений, коридора и вентиляции ГалВент (Three.js r188, локальный vendor).
+// Интерактивный вьюер двух помещений, коридора и вентиляции (Three.js r188, локальный vendor).
 // Координаты совпадают с проектными: x — восток, z — юг, y — высота (м).
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-const ASSET_V = '20261228-2';
+const ASSET_V = '20261228-3';
 const params = new URLSearchParams(location.search);
 if (params.get('embed') === '1') document.body.classList.add('embedded');
 

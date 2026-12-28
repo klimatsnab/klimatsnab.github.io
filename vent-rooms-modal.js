@@ -31,11 +31,11 @@
   modal.className = 'vr3d-modal';
   modal.setAttribute('role', 'dialog');
   modal.setAttribute('aria-modal', 'true');
-  modal.setAttribute('aria-label', 'Интерактивная 3D-прогулка по помещениям с вентиляцией ГалВент');
+  modal.setAttribute('aria-label', 'Интерактивная 3D-прогулка по помещениям с вентиляцией');
   modal.innerHTML =
     '<div class="vr3d-box">' +
       '<div class="vr3d-bar">' +
-        '<div class="vr3d-left"><span class="vr3d-dot"></span><span class="vr3d-title">3D-прогулка: помещения и вентиляция ГалВент</span></div>' +
+        '<div class="vr3d-left"><span class="vr3d-dot"></span><span class="vr3d-title">3D-прогулка: помещения и вентиляция</span></div>' +
         '<div class="vr3d-right">' +
           '<a class="vr3d-open-tab" href="vent-rooms-3d/" target="_blank" rel="noopener">Отдельная вкладка ↗</a>' +
           '<button type="button" class="vr3d-close" aria-label="Закрыть">×</button>' +
@@ -52,7 +52,7 @@
     if (!modal.classList.contains('on')) {
       prevOverflow = document.documentElement.style.overflow;
       document.documentElement.style.overflow = 'hidden';
-      frame.src = 'vent-rooms-3d/?embed=1';
+      frame.src = 'vent-rooms-3d/?embed=1&v=3';
       modal.classList.add('on');
     }
   }
