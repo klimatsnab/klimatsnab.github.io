@@ -69,6 +69,11 @@ const S = {
 };
 
 const ov = { target: new THREE.Vector3(18.15, 0.5, 6.3), dist: 14.8, azim: -0.42, elev: 1.08 };
+const ovCur = { azim: ov.azim, elev: ov.elev, dist: ov.dist, x: ov.target.x, y: ov.target.y, z: ov.target.z };
+function snapOrbit() {
+  ovCur.azim = ov.azim; ovCur.elev = ov.elev; ovCur.dist = ov.dist;
+  ovCur.x = ov.target.x; ovCur.y = ov.target.y; ovCur.z = ov.target.z;
+}
 
 // Точки появления / фокуса
 const PLACES = {
@@ -159,17 +164,17 @@ chipMap.cbCut.addEventListener('change', () => { S.layers.cut = chipMap.cbCut.ch
 
 // ---------- Камеры ----------
 function updateOverviewCamera() {
-  const t = ov.target;
-  const ce = Math.cos(ov.elev), se = Math.sin(ov.elev);
+  const ce = Math.cos(ovCur.elev), se = Math.sin(ovCur.elev);
   const fit = Math.max(1, 1.18 / (camera.aspect || 1.5));
-  const d = ov.dist * fit;
+  const d = ovCur.dist * fit;
+  const tx = ovCur.x, ty = ovCur.y, tz = ovCur.z;
   camera.position.set(
-    t.x + d * ce * Math.sin(ov.azim),
-    t.y + d * se,
-    t.z + d * ce * Math.cos(ov.azim)
+    tx + d * ce * Math.sin(ovCur.azim),
+    ty + d * se,
+    tz + d * ce * Math.cos(ovCur.azim)
   );
   camera.up.set(0, 1, 0);
-  camera.lookAt(t.x, t.y, t.z);
+  camera.lookAt(tx, ty, tz);
 }
 
 function syncWalkCamera() {
@@ -232,7 +237,7 @@ document.getElementById('btn-walk').addEventListener('click', () => setMode('wal
 document.getElementById('btn-reset').addEventListener('click', () => {
   if (S.mode === 'top') {
     ov.target.set(18.15, 0.5, 6.3); ov.dist = 14.8; ov.azim = -0.42; ov.elev = 1.08;
-    updateOverviewCamera(); renderer.render(scene, camera);
+    snapOrbit(); updateOverviewCamera(); renderer.render(scene, camera);
   } else {
     goPlace('corr');
   }
@@ -263,7 +268,7 @@ function goPlace(key) {
     ov.target.set(p.ovT[0], p.ovT[1], p.ovT[2]);
     ov.dist = p.ovDist;
     ov.elev = Math.max(0.95, ov.elev);
-    updateOverviewCamera();
+    snapOrbit(); updateOverviewCamera();
     renderer.render(scene, camera);
   }
 }
@@ -326,7 +331,7 @@ window.addEventListener('mousemove', (e) => {
     panOverview(dx, dy);
   } else {
     ov.azim -= dx * 0.006;
-    ov.elev = Math.max(0.16, Math.min(1.52, ov.elev + dy * 0.0045));
+    ov.elev = Math.max(0.04, Math.min(1.55, ov.elev + dy * 0.0045));
   }
   updateOverviewCamera();
 });
@@ -428,7 +433,7 @@ canvas.addEventListener('touchmove', (e) => {
         const dx = t.clientX - lookT.lx, dy = t.clientY - lookT.ly;
         lookT.lx = t.clientX; lookT.ly = t.clientY;
         ov.azim -= dx * 0.0065;
-        ov.elev = Math.max(0.16, Math.min(1.52, ov.elev + dy * 0.005));
+        ov.elev = Math.max(0.04, Math.min(1.55, ov.elev + dy * 0.005));
         break;
       }
     }
@@ -580,6 +585,7 @@ async function boot() {
     renderer.toneMappingExposure = 0.95;
     camera.updateProjectionMatrix();
     applyLayers();
+    snapOrbit();
     updateOverviewCamera();
     updateHint();
     renderer.render(scene, camera);
@@ -605,7 +611,7 @@ async function boot() {
       setOverviewPose(tx, ty, tz, dist, azim, elev) {
         if (S.mode !== 'top') setMode('top');
         ov.target.set(tx, ty, tz); ov.dist = dist; ov.azim = azim; ov.elev = elev;
-        updateOverviewCamera(); renderer.render(scene, camera);
+        snapOrbit(); updateOverviewCamera(); renderer.render(scene, camera);
       },
       step(dt, n = 1) {
         for (let i = 0; i < n; i++) stepPhysics(dt);
@@ -630,8 +636,17 @@ async function boot() {
       last = now;
       if (!visible || document.hidden) return;
       const moved = stepPhysics(dt);
-      if (moved || S.mode === 'walk') {
-        if (S.mode === 'walk') syncWalkCamera();
+      if (S.mode === 'top') {
+        const k = 1 - Math.exp(-dt * 14);
+        ovCur.azim += (ov.azim - ovCur.azim) * k;
+        ovCur.elev += (ov.elev - ovCur.elev) * k;
+        ovCur.dist += (ov.dist - ovCur.dist) * k;
+        ovCur.x += (ov.target.x - ovCur.x) * k;
+        ovCur.y += (ov.target.y - ovCur.y) * k;
+        ovCur.z += (ov.target.z - ovCur.z) * k;
+        updateOverviewCamera();
+      } else if (moved) {
+        syncWalkCamera();
       }
       renderer.render(scene, camera);
     }
