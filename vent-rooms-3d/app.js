@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
+const ASSET_V = '20261228-2';
 const params = new URLSearchParams(location.search);
 if (params.get('embed') === '1') document.body.classList.add('embedded');
 
@@ -512,13 +513,13 @@ resize();
 // ---------- Загрузка GLB и коллизий ----------
 async function boot() {
   try {
-    const cRes = await fetch('./collisions.json');
+    const cRes = await fetch('./collisions.json?v=' + ASSET_V);
     const cj = await cRes.json();
     collBoxes = [...(cj.walls || []), ...(cj.door_leaves || [])];
 
     const loader = new GLTFLoader();
     const gltf = await new Promise((resolve, reject) => {
-      loader.load('./rooms_scene.glb', resolve, (ev) => {
+      loader.load('./rooms_scene.glb?v=' + ASSET_V, resolve, (ev) => {
         if (ev.total) {
           const pct = Math.min(100, Math.round(ev.loaded / ev.total * 100));
           loadFill.style.width = pct + '%';
